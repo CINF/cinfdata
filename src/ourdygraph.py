@@ -107,7 +107,7 @@ class Plot():
         _data_*** function
         """
         # Generate a random filename for the data
-        relative_path = '../figures' # used by website
+        relative_path = 'figures' # used by website
         absolute_path = pathlib.Path(__file__).resolve().parents[1] / 'figures' # used by Python
         filename = '{0}.csv'.format(uuid.uuid4())
         self.out.write('{0}"{1}",\n'.format(self.tab, relative_path + '/' + filename))

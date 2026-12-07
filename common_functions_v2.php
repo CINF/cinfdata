@@ -150,6 +150,9 @@ function html_header($root=null, $title="Data viewer", $includehead="", $charset
   if ($root[-1] != "/"){
     $root .= "/";
   }
+  if ($root[0] != "/"){
+    $root = "/$root";
+  }
   if ($width != null){
     $width = " style=\"width:{$width}px\" ";
   } else {
