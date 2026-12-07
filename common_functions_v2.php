@@ -2,6 +2,20 @@
 // TODO: Remove this hard-coded timezone -> Can be set in php.ini
 date_default_timezone_set("Europe/Copenhagen");
 
+function get_title(){
+  $global_settings=simplexml_load_file(__DIR__ . "/global_settings.xml");
+  $title = $global_settings->site_settings->title;
+  if ($title == ""){
+      $title = "Cinfdata Data Viewer";
+  }
+  return $title;
+}
+
+// Define title and pathing
+define('CINFDATA_TITLE', get_title());
+define('ROOT_REL', dirname($_SERVER["SCRIPT_NAME"]));
+define('ROOT_ABS', __DIR__);
+
 /** Returns a handle to the standard database
     @return object 
   */
@@ -128,18 +142,85 @@ function weed($str){
  *  @return string
  */
 
-function html_header($root="/", $title="Data viewer", $includehead="", $charset="UTF-8", $width=null, $html5=false){
-  $root = "";
+function html_header($root=null, $title="Data viewer", $includehead="", $charset="UTF-8", $width=null, $html5=true, $dygraph=false){
+  # Init pathing
+  if ($root == null){
+      $root = ROOT_REL;
+  }
+  if ($root[-1] != "/"){
+    $root .= "/";
+  }
   if ($width != null){
     $width = " style=\"width:{$width}px\" ";
   } else {
     $width = " style=\"max-width:95%\" ";
   }
-  if(is_it_christmas()){
-    $header = html_header_x($root, $title, $includehead, $charset, $width, $html5);
-  } else {
-    $header = html_header_normal($root, $title, $includehead, $charset, $width, $html5);
+
+  # Init xmas
+  $xmas = is_it_christmas();
+  if($xmas){
+    $files = Array();
+    #if ($handle = opendir(dirname(__FILE__) . "/images/xmas-shift")) {
+    if ($handle = opendir(__DIR__ . "/images/xmas-shift")) {
+      while (false !== ($entry = readdir($handle))) {
+        if ($entry != "." && $entry != "..") {
+          $files[] = $entry;
+        }
+      }
+      closedir($handle);
+    }
+    $rand_img = $files[array_rand($files)];
   }
+
+  # Define header
+  $header = "";
+  if ($html5){
+    $header = $header . "<!DOCTYPE html>\n";
+  } else {
+    $header = $header . "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n";
+  }
+  $header = $header . "<html>\n";
+  $header = $header . "  <head>\n";
+  $header = $header . "    <meta http-equiv=\"Content-Type\" content=\"text/html; charset={$charset}\">\n";
+  $header = $header . "    <title>" . CINFDATA_TITLE . "</title>\n";
+  $header = $header . "    <link rel=\"icon\" type=\"image/x-icon\" href=\"{$root}favicon.ico\">\n";
+  $header = $header . "    <link rel=\"StyleSheet\" href=\"{$root}css/style.css\" type=\"text/css\" media=\"screen\">\n";
+  if ($dygraph == true){
+    $header = $header . "    <script type=\"text/javascript\" src=\"https://cdnjs.cloudflare.com/ajax/libs/dygraph/2.0.0/dygraph.js\"></script>\n";
+    $header = $header . "    <link rel=\"stylesheet\" type=\"text/css\" href=\"https://cdnjs.cloudflare.com/ajax/libs/dygraph/2.0.0/dygraph.css\">\n";
+  }
+  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/update.js\"></script> \n";
+  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/toogle.js\"></script>\n";
+  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/output.js\"></script>\n";
+  $header = $header . $includehead . "\n";
+  $header = $header . "  </head>\n";
+  $header = $header . "  <body>\n";
+  $header = $header . "    <div class=\"container\" $width>\n";
+  if ($xmas){
+    $header = $header . "    <div class=\"caption_alt\">\n";
+  } else {
+    $header = $header . "    <div class=\"caption\">\n";
+  }
+  $header = $header . "      " . CINFDATA_TITLE . "\n";
+  if ($xmas){
+    $header = $header . "      <a href=\"/\"><img class=\"logo_alt\" src=\"{$root}images/cinf_logo_beta_greek.png\" alt=\"CINF data viewer\"></a>\n";
+  } else {
+    $header = $header . "      <a href=\"/\"><img class=\"logo\" src=\"{$root}images/cinf_logo_beta_greek.png\" alt=\"CINF data viewer\"></a>\n";
+  }
+  $header = $header . "        <div class=\"header_utilities\">\n";
+  $header = $header . "          <a class=\"header_links\" href=\"https://cinfwiki.fysik.dtu.dk/cinfwiki/Software/DataWebPageUserDocumentation\">Help</a><br>\n"; # TODO: FIX
+  $header = $header . "          <a class=\"header_links\" href=\"test_configuration_file.php\">Config</a>\n";
+  $header = $header . "        </div>\n";
+  if ($xmas){
+    $header = $header . "        <div class=\"header_decorations_shift\">\n";
+    $header = $header . "        <img class=\"header_img_shift\" src=\"{$root}images/xmas-shift/{$rand_img}\" title=\"Merry Christmas\" alt=\"CINF data viewer\">\n";
+    $header = $header . "        </div>\n";
+    $header = $header . "        <div class=\"header_decorations_static\">\n";
+    $header = $header . "        <img class=\"edition\" src=\"{$root}images/xmas_edition.png\" alt=\"Merry Christmas\">\n";
+    $header = $header . "        </div>\n";
+  }
+  $header = $header . "    </div>\n";
+  $header = $header . "    <div class=\"plotcontainer\">\n";
   return $header;
 }
 
@@ -152,66 +233,6 @@ function html_footer($root="../", $valid_html5=false){
   return $footer;
 }
 
-
-function html_header_normal($root, $title, $includehead, $charset, $width, $html5){
-
-  $header = "";
-  if ($html5){
-    $header = $header . "<!DOCTYPE html>\n";
-  } else {
-    $header = $header . "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n";
-  }
-  $header = $header . "<html>\n";
-  $header = $header . "  <head>\n";
-  $header = $header . "    <meta http-equiv=\"Content-Type\" content=\"text/html; charset={$charset}\">\n";
-  $header = $header . "    <title>SurfCat data logging</title>\n";
-  $header = $header . "    <link rel=\"icon\" type=\"image/x-icon\" href=\"{$root}favicon.ico\">\n";
-  $header = $header . "    <link rel=\"StyleSheet\" href=\"{$root}css/style.css\" type=\"text/css\" media=\"screen\">\n";
-  if ($root == "/"){
-    $header = $header . "    <script type=\"text/javascript\" src=\"https://cdnjs.cloudflare.com/ajax/libs/dygraph/2.0.0/dygraph.js\"></script>\n";
-    $header = $header . "    <link rel=\"stylesheet\" type=\"text/css\" href=\"https://cdnjs.cloudflare.com/ajax/libs/dygraph/2.0.0/dygraph.css\">\n";
-  }
-  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/update.js\"></script> \n";
-  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/toogle.js\"></script>\n";
-  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/output.js\"></script>\n";
-  $header = $header . $includehead . "\n";
-  $header = $header . "  </head>\n";
-  $header = $header . "  <body>\n";
-  $header = $header . "    <div class=\"container\" $width>\n";
-  $header = $header . "    <div class=\"caption\">\n";
-  $header = $header . "      {$title}\n";
-  $header = $header . "      <a href=\"/\"><img class=\"logo\" src=\"{$root}images/cinf_logo_beta_greek.png\" alt=\"CINF data viewer\"></a>\n";
-  $header = $header . "        <div class=\"header_utilities\">\n";
-  $header = $header . "          <a class=\"header_links\" href=\"https://cinfwiki.fysik.dtu.dk/cinfwiki/Software/DataWebPageUserDocumentation\">Help</a><br>\n";
-  $header = $header . "          <a class=\"header_links\" href=\"test_configuration_file.php\">Config</a>\n";
-  $header = $header . "        </div>\n";
-  $header = $header . "    </div>\n";
-  $header = $header . "    <div class=\"plotcontainer\">\n";
-
-  return($header);
-}
-
-
-function header_v2(){
-  $header = "";
-  $header = $header . "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">";
-  $header = $header . "<html>\n";
-  $header = $header . "  <head>\n";
-  $header = $header . "    <title>SurfCat data logging</title>\n";
-  $header = $header . "    <link rel=\"StyleSheet\" href=\"../css/style.css\" type=\"text/css\" media=\"screen\">\n";
-  $header = $header . "  </head>\n";
-  $header = $header . "  <body>\n";
-  $header = $header . "    <div class=\"container\">\n";
-  $header = $header . "      <div class=\"caption\">Data viewer\n";
-  $header = $header . "        <a href=\"/\"><img class=\"logo\" src=\"../images/cinf_logo_beta_greek.png\"></a>\n";
-  $header = $header . "        <div class=\"header_utilities\">\n";
-  $header = $header . "          <a class=\"header_links\" href=\"https://cinfwiki.fysik.dtu.dk/cinfwiki/Software/DataWebPageUserDocumentation\">Help</a><br>\n";
-  $header = $header . "          <a class=\"header_links\" href=\"test_configuration_file.php\">Config</a>\n";
-  $header = $header . "        </div>\n";
-  $header = $header . "      </div>\n";
-
-  return($header);
-}
 
 function html_footer_normal($root, $valid_html5){
   $footer = "";
@@ -254,60 +275,6 @@ function html_code_header($file){
     $header = $header . "<a href=\"/\"><img class=\"logo\" src=\"../images/cinf_logo_beta_greek.png\"></a>\n";
     $header = $header . "</div>\n";
     return($header);
-}
-
-function html_header_x($root, $title, $includehead, $charset, $width, $html5){
-  $files = Array();
-  if ($handle = opendir("{$root}images/xmas-shift")) {
-    while (false !== ($entry = readdir($handle))) {
-      if ($entry != "." && $entry != "..") {
-	$files[] = $entry;
-      }
-    }
-    closedir($handle);
-  }
-  
-  $rand_img = $files[array_rand($files)];
-
-  $header = "";
-  $header = $header . "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n";
-  $header = $header . "<html>\n";
-  $header = $header . "  <head>\n";
-  $header = $header . "    <meta http-equiv=\"Content-Type\" content=\"text/html; charset={$charset}\">\n";
-  $header = $header . "    <title>SurfCat data logging</title>\n";
-  $header = $header . "    <link rel=\"icon\" type=\"image/x-icon\" href=\"{$root}favicon.ico\">\n";
-  $header = $header . "    <link rel=\"StyleSheet\" href=\"{$root}css/style.css\" type=\"text/css\" media=\"screen\">\n";
-  if ($root == "../"){
-    #$header = $header . "    <script type=\"text/javascript\" src=\"dygraph/dygraph-dev.js\"></script>\n";    
-    #$header = $header . "    <script type=\"text/javascript\" src=\"dygraph-combined.js\"></script>\n";
-    $header = $header . "    <script type=\"text/javascript\" src=\"https://cdnjs.cloudflare.com/ajax/libs/dygraph/2.0.0/dygraph.js\"></script>\n";
-    $header = $header . "    <link rel=\"stylesheet\" type=\"text/css\" href=\"https://cdnjs.cloudflare.com/ajax/libs/dygraph/2.0.0/dygraph.css\">\n";
-  }
-  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/update.js\"></script> \n";
-  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/toogle.js\"></script>\n";
-  $header = $header . "    <script type=\"text/javascript\" src=\"{$root}js/output.js\"></script>\n";
-  $header = $header . $includehead . "\n";
-  $header = $header . "  </head>\n";
-  $header = $header . "  <body>\n";
-  $header = $header . "    <div class=\"container\" $width>\n";
-  $header = $header . "    <div class=\"caption_alt\">\n";
-#  $header = $header . "      <img src=\"../images/fir_branch_with_cones.png\" height=\"42\" width=\"42\">\n";
-  $header = $header . "      {$title}\n";
-  $header = $header . "      <a href=\"/\"><img class=\"logo_alt\" src=\"{$root}images/cinf_logo_beta_greek.png\" alt=\"CINF data viewer\"></a>\n";
-  $header = $header . "        <div class=\"header_utilities\">\n";
-  $header = $header . "          <a class=\"header_links\" href=\"https://cinfwiki.fysik.dtu.dk/cinfwiki/Software/DataWebPageUserDocumentation\">Help</a><br>\n";
-  $header = $header . "          <a class=\"header_links\" href=\"test_configuration_file.php\">Config</a>\n";
-  $header = $header . "        </div>\n";
-  $header = $header . "        <div class=\"header_decorations_shift\">\n";
-  $header = $header . "        <img class=\"header_img_shift\" src=\"{$root}images/xmas-shift/{$rand_img}\" title=\"Merry Christmas\" alt=\"CINF data viewer\">\n";
-  $header = $header . "        </div>\n";
-  $header = $header . "        <div class=\"header_decorations_static\">\n";
-  $header = $header . "        <img class=\"edition\" src=\"{$root}images/xmas_edition.png\" alt=\"Merry Christmas\">\n";
-  $header = $header . "        </div>\n";
-  $header = $header . "    </div>\n";
-  $header = $header . "    <div class=\"plotcontainer\">\n";
-
-  return($header);
 }
 
 

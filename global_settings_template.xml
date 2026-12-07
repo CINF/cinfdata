@@ -1,6 +1,7 @@
 <?xml version='1.0' standalone='yes'?>
 <global_settings>
   <site_settings>
+    <title>Cinfdata Data Viewer</title>
     <cinfdata_setup>/path/to/cinfdata_setup</cinfdata_setup>
   </site_settings>
   <db_settings>
