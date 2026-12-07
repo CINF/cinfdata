@@ -88,9 +88,17 @@ foreach(array('left_plotlist', 'right_plotlist') as $value){
 # ... and append imageformat to them
 $plot_php_line = 'src/plot.php?setup=' . $setup . "&type=" . $type .  $options_line . '&image_format=' . 'png';
 $plot_php_line_graph =  'src/plot.php?setup=' . $setup . "&type=" . $type . $options_line . '&image_format=' . $settings['image_format'];
-$export_php_line = 'export_data.php?setup=' . $setup . "&type=" . $type . $options_line . '&image_format=' . 'png';
+$export_php_line = 'src/export_data.php?setup=' . $setup . "&type=" . $type . $options_line . '&image_format=' . 'png';
 
-echo(html_header(dygraph: true));
+// Read page charset from graphsettings.xml
+if (isset($settings["charset"])){
+    $charset = $settings["charset"];
+} else {
+    $charset = "UTF-8";
+}
+
+$dygraph = ($matplotlib != 'checked');
+echo(html_header(dygraph: $dygraph, charset: $charset));
 
 if ($matplotlib == 'checked'){
   echo('<a href="' . $plot_php_line_graph . '">');

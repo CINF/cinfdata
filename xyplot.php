@@ -19,11 +19,18 @@
     <http://www.gnu.org/licenses/>.
   */
 
-include("graphsettings.php");
-include(dirname(__DIR__) . "/common_functions_v2.php");
+include("src/graphsettings.php");
+include("common_functions_v2.php");
+
 $db = std_db();
+
+# Get the plot type
 $type = $_GET["type"];
-$settings = plot_settings($type);
+
+# Get the setup name
+$setup = $_GET["setup"];
+
+$settings = plot_settings($type, $setup);
 if (empty($settings)){
   echo("Type \"$type\" not found in graphsettings.xml. Bailing out!");
   exit(42);
@@ -70,6 +77,8 @@ $xlabel            = isset($_GET["xlabel"])             ? weed($_GET["xlabel"]) 
 $left_ylabel       = isset($_GET["left_ylabel"])        ? weed($_GET["left_ylabel"])   : "";
 $right_ylabel      = isset($_GET["right_ylabel"])       ? weed($_GET["right_ylabel"])  : "";
 $plugin_settings   = isset($_GET["plugin_settings"])    ? $_GET["plugin_settings"]     : Array();
+$left_format       = !empty($_GET["left_format"])    ? $_GET["left_format"]    : "-";
+$right_format      = !empty($_GET["right_format"])   ? $_GET["right_format"]   : "-";
 
 // Figure out whether there are plugins that produce output
 $produce_output = False;
@@ -157,7 +166,9 @@ $options = array('xmin', 'xmax',
 		 'xlabel',
 		 'left_ylabel',
 		 'right_ylabel',
-		 );
+         'left_format',
+         'right_format',
+);
 // ... add values ...
 foreach($options as $value){
   $options_line .= '&' . $value . '=' . str_replace(' ', '+', $$value);
@@ -175,11 +186,11 @@ $options_line .= '&plugin_settings=' . htmlentities(json_encode($plugin_settings
 
 // ... and append imageformat to them
 //         Generate shown figure
-$plot_php_line = 'plot.php?type=' . $type . $options_line . '&image_format=' . 'png';
+$plot_php_line = 'src/plot.php?setup=' . $setup . '&type=' . $type . $options_line . '&image_format=' . 'png';
 //         Link to follow if figure is clicked
-$plot_php_line_graph = 'plot.php?type=' . $type . $options_line . '&image_format=' . $settings['image_format'];
+$plot_php_line_graph = 'src/plot.php?setup=' . $setup . '&type=' . $type . $options_line . '&image_format=' . $settings['image_format'];
 //         Link to export data:
-$export_php_line = 'export_data.php?type=' . $type . $options_line . '&image_format=' . 'png';
+$export_php_line = 'src/export_data.php?setup=' . $setup . '&type=' . $type . $options_line . '&image_format=' . 'png';
 
 // Read page charset from graphsettings.xml
 if (isset($settings["charset"])){
@@ -188,7 +199,8 @@ if (isset($settings["charset"])){
   $charset = "UTF-8";
 }
 
-echo(html_header($root="/", $page_title="Data viewer", $includehead="", $charset=$charset));
+$dygraph = ($matplotlib != 'checked');
+echo(html_header(dygraph: $dygraph, charset: $charset));
 
 if ($matplotlib == 'checked'){
    echo('<a href="' . $plot_php_line_graph . '">');
@@ -209,12 +221,13 @@ if ($matplotlib == 'checked'){
 
 }
 ?>
-     </div>
-      <hr class="clear">
+    </div>
+        <hr class="clear">
       
-      <form action="xyplot.php" method="get">
-	  <div id="container_measurements">
-	  <input type="hidden" name="type" value="<?php echo($type);?>">
+    <form action="xyplot.php" method="get">
+    <div id="container_measurements">
+    <input type="hidden" name="type" value="<?php echo($type);?>">
+    <input type="hidden" name="setup" value="<?php echo($setup);?>">
 	    <!-- NOT IMPLEMENTED
 	    <select name="dateselection"> 
 		  <option value="1">1 day back</option>
@@ -360,6 +373,8 @@ if (array_key_exists("plugins", $settings))
   <b>Log-scale</b><input type="checkbox" name="left_logscale" value="checked" <?php echo($left_logscale);?>><br>
   <b>y-min:</b><input name="left_ymin" type="text" size="7" value="<?php echo($left_ymin);?>"><br>
   <b>y-max:</b><input name="left_ymax" type="text" size="7" value="<?php echo($left_ymax);?>"><br>
+  <b>Format:</b><input name="left_format" type="text" title="Left data matplotlib line format string" value="<?php echo($left_format);?>" size="13"></b><br>
+
 </div>
 
 <div class="float_right">
@@ -367,6 +382,8 @@ if (array_key_exists("plugins", $settings))
   <b>Log-scale</b><input type="checkbox" name="right_logscale" value="checked" <?php echo($right_logscale);?>><br>
   <b>y-min:</b><input name="right_ymin" type="text" size="7" value="<?php echo($right_ymin);?>"><br>
   <b>y-max:</b><input name="right_ymax" type="text" size="7" value="<?php echo($right_ymax);?>"><br>
+  <b>Format:</b><input name="right_format" type="text" title="Right data matplotlib line format string" value="<?php echo($right_format);?>" size="13"></b><br>
+
 </div>
 <div style="clear: both;"></div>
 <div id="list_components">

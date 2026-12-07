@@ -232,7 +232,7 @@ class Plot():
             if len(dat['data']) > 0:
                 self.ax1.plot(dat['data'][:,0],
                               dat['data'][:,1],
-                              '-',
+                              self.o['left_format'],
                               label=legend,
                               color=self.c.get_color(dat['lgs']['id']),
                               )
@@ -247,7 +247,7 @@ class Plot():
             if len(dat['data']) > 0:
                 self.ax2.plot(dat['data'][:,0],
                               dat['data'][:,1],
-                              '-',
+                              self.o['right_format'],
                               label=legend,
                               color=self.c.get_color(dat['lgs']['id'])
                               )
