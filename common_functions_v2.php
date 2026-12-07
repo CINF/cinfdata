@@ -217,7 +217,7 @@ function html_header($root=null, $title="Data viewer", $includehead="", $charset
   }
   $header = $header . "      " . CINFDATA_TITLE . "\n";
   if ($xmas){
-    $header = $header . "      <a href=\"/\"><img class=\"logo_alt\" src=\"{$root}images/cinf_logo_beta_greek.png\" alt=\"CINF data viewer\"></a>\n";
+    $header = $header . "      <a href=\"".ROOT_REL."\"><img class=\"logo_alt\" src=\"{$root}images/cinf_logo_beta_greek.png\" alt=\"CINF data viewer\"></a>\n";
   } else {
     $header = $header . "      <a href=\"/\"><img class=\"logo\" src=\"{$root}images/cinf_logo_beta_greek.png\" alt=\"CINF data viewer\"></a>\n";
   }
