@@ -11,8 +11,22 @@ function get_settings(){
   }
   define('CINFDATA_TITLE', $title."");
   $root = $global_settings->site_settings->root;
+  $setup = $global_settings->site_settings->cinfdata_setup;
+  if ($root[-1] != "/"){
+      $root .= "/";
+  }
+  if ($root[0] != "/"){
+    $root = "/$root";
+  }
+  if ($setup[-1] != "/"){
+      $setup .= "/";
+  }
+  if ($setup[0] != "/"){
+    $setup = "/$setup";
+  }
   define('ROOT_REL', $root."");
   define('ROOT_ABS', __DIR__);
+  define('CINFDATA_SETUP', $setup."");
 }
 get_settings();
 
@@ -146,9 +160,6 @@ function html_header($root=null, $title="Data viewer", $includehead="", $charset
   # Init pathing
   if ($root == null){
       $root = ROOT_REL;
-  }
-  if ($root[-1] != "/"){
-    $root .= "/";
   }
   if ($root[0] != "/"){
     $root = "/$root";
