@@ -2,19 +2,19 @@
 // TODO: Remove this hard-coded timezone -> Can be set in php.ini
 date_default_timezone_set("Europe/Copenhagen");
 
-function get_title(){
+// Define title and pathing
+function get_settings(){
   $global_settings=simplexml_load_file(__DIR__ . "/global_settings.xml");
   $title = $global_settings->site_settings->title;
   if ($title == ""){
       $title = "Cinfdata Data Viewer";
   }
-  return $title;
+  define('CINFDATA_TITLE', $title."");
+  $root = $global_settings->site_settings->root;
+  define('ROOT_REL', $root."");
+  define('ROOT_ABS', __DIR__);
 }
-
-// Define title and pathing
-define('CINFDATA_TITLE', get_title());
-define('ROOT_REL', dirname($_SERVER["SCRIPT_NAME"]));
-define('ROOT_ABS', __DIR__);
+get_settings();
 
 /** Returns a handle to the standard database
     @return object 

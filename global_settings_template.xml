@@ -2,6 +2,7 @@
 <global_settings>
   <site_settings>
     <title>Cinfdata Data Viewer</title>
+    <root>/path/from/web_root/to/cinfdata/</root> # path from the web root to cinfdata/index.php (use / if identical)
     <cinfdata_setup>/path/to/cinfdata_setup</cinfdata_setup>
   </site_settings>
   <db_settings>

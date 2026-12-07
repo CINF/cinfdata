@@ -57,6 +57,7 @@ class graphSettings(dict):
 
         # Update with global settings
         self._update_settings_with_xml(system_global)
+        # NB: this breaks if the text of an html tag is left empty..
 
         # Update with USER global settings (in graphsettings.xml)
         global_settings = gs.find('global_settings')

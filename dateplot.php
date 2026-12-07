@@ -19,8 +19,9 @@
     <http://www.gnu.org/licenses/>.
   */
 
-include("graphsettings.php");
-include(dirname(__DIR__) . "/common_functions_v2.php");
+include("src/graphsettings.php");
+include("common_functions_v2.php");
+
 $db = std_db();
 
 # Get the plot type
@@ -85,11 +86,11 @@ foreach(array('left_plotlist', 'right_plotlist') as $value){
   }
 }
 # ... and append imageformat to them
-$plot_php_line = 'plot.php?setup=' . $setup . "&type=" . $type .  $options_line . '&image_format=' . 'png';
-$plot_php_line_graph =  'plot.php?setup=' . $setup . "&type=" . $type . $options_line . '&image_format=' . $settings['image_format'];
+$plot_php_line = 'src/plot.php?setup=' . $setup . "&type=" . $type .  $options_line . '&image_format=' . 'png';
+$plot_php_line_graph =  'src/plot.php?setup=' . $setup . "&type=" . $type . $options_line . '&image_format=' . $settings['image_format'];
 $export_php_line = 'export_data.php?setup=' . $setup . "&type=" . $type . $options_line . '&image_format=' . 'png';
 
-echo(html_header());
+echo(html_header(dygraph: true));
 
 if ($matplotlib == 'checked'){
   echo('<a href="' . $plot_php_line_graph . '">');
