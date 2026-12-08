@@ -20,21 +20,19 @@
   */
 
 include("common_functions_v2.php");
-echo(html_header($root="", $title="Data logged at SurfCat", $includehead="",
-		 $charset="UTF-8", $width=null, $html5=true));
+echo(html_header());
 
-#$g = simplexml_load_file("index.xml");
 
 class IndexSpec
 {
   private $index_xml = null;
 
   public function __construct(){
-    $this->index_xml = simplexml_load_file("index.xml");
+    $this->index_xml = simplexml_load_file(CINFDATA_SETUP . "index.xml");
   }
 
   public function generate_table(){
-    /* Generate the table with all the setups and linkes */
+    /* Generate the table with all the setups and links */
     echo("\n\n<!-- GENERATED TABLE -->\n");
     echo("<table class=\"frontpage\">\n");
 
@@ -88,6 +86,43 @@ class IndexSpec
 
     foreach ($setup->xpath("link") as $link){
       $formatted_link = $link->ref;
+      # Check if link points to a valid file
+      $pos = strpos($formatted_link, "?", 0); // any options
+      if ($pos !== false){
+          $options = substr($formatted_link, $pos);
+          $ref = substr($formatted_link, 0, $pos);
+      } else {
+          $options = "";
+          $ref = $formatted_link."";
+      }
+      if (is_file($ref)){
+          # File exists, so we keep the base link as is
+          $keep = true;
+      } else {
+          $keep = false;
+      }
+      # Link doesn't exist, so we format it to point to a php file in cinfdata
+      if ($keep === false){
+          $filename = basename($path);
+          # Remove old setup dir if included
+          $pos = strpos($formatted_link, "$codename/", 0);
+          if ($pos !== false){
+              $len = strlen("$codename/");
+              $formatted_link = substr($formatted_link, $pos + $len);
+          }
+          # Inject setup name after the php call
+          $pos = strpos($formatted_link, ".php", 0);
+          $question = strpos($formatted_link, "?", 0);
+          if ($question !== false){
+              $replace = "setup=$codename&";
+              $offset = 5;
+          } else {
+              $replace = "?setup=$codename";
+              $offset = 4;
+          }
+          $formatted_link = substr_replace($formatted_link, $replace, $pos + $offset, 0);
+      }
+      # Format links
       $formatted_link = str_replace("&", "&amp;", $formatted_link);
       $formatted_link = str_replace("[", "%5B", $formatted_link);
       $formatted_link = str_replace("]", "%5D", $formatted_link);
