@@ -146,10 +146,11 @@ class dataBaseBackend():
                }
 
         # Apply mask from xmin/xmax
-        xmin, xmax = self.o['xscale_bounding']
-        if xmin < xmax:
-            mask = (ret['data'][:, 0] > xmin) & (ret['data'][:, 0] < xmax)
-            ret['data'] = ret['data'][mask]
+        if self.o['xscale_bounding']:
+            xmin, xmax = self.o['xscale_bounding']
+            if xmin < xmax:
+                mask = (ret['data'][:, 0] >= xmin) & (ret['data'][:, 0] <= xmax)
+                ret['data'] = ret['data'][mask]
         return ret
 
     def _get_meta_info(self, gs, id_):
