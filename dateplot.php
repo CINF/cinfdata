@@ -52,6 +52,10 @@ $right_logscale    = !empty($_GET["right_logscale"])     ? "checked"            
 $left_plotlist     = !empty($_GET["left_plotlist"])      ? $_GET["left_plotlist"]  : array();
 $right_plotlist    = !empty($_GET["right_plotlist"])     ? $_GET["right_plotlist"] : array();
 $matplotlib        = !empty($_GET["matplotlib"])         ? "checked"               : "";
+$title             = isset($_GET["title"])              ? weed($_GET["title"])         : "";
+$xlabel            = isset($_GET["xlabel"])             ? weed($_GET["xlabel"])        : "";
+$left_ylabel       = isset($_GET["left_ylabel"])        ? weed($_GET["left_ylabel"])   : "";
+$right_ylabel      = isset($_GET["right_ylabel"])       ? weed($_GET["right_ylabel"])  : "";
 $left_format	   = !empty($_GET["left_format"])	 ? $_GET["left_format"]	   : "-";
 $right_format	   = !empty($_GET["right_format"])	 ? $_GET["right_format"]   : "-";
 
@@ -74,7 +78,10 @@ $options = array('setup', 'from', 'to',
 		 'right_ymax', 'right_ymin', 
 		 'left_logscale', 'right_logscale',
 		 'left_format', 'right_format',
-		 'matplotlib');
+         'matplotlib',
+         'title', 'xlabel',
+         'left_ylabel', 'right_ylabel',
+);
 # ... add values ...
 foreach($options as $value){
   $options_line .= '&' . $value . '=' . str_replace(' ', '+', $$value);
@@ -131,7 +138,8 @@ if ($matplotlib == 'checked'){
 		<option value="2">2 days back</option>
 		<option value="3">3 days back</option>
 	      </select>
-	    </td>-->
+	    </td>
+    -->
 	    <td>
 	      <b>From:</b><input name="from" type="text" title="Format YYYY-MM-DD HH:MM" value="<?php echo($from);?>" size="13">
 	    </td>
@@ -149,6 +157,45 @@ if ($matplotlib == 'checked'){
 	    </td>
 	  </tr>
 	</table>
+    <?php
+// Remember to show matplotlib fields after submit
+if ($matplotlib == "checked"){
+    $show_matplotlib = "display:block";
+} else {
+    $show_matplotlib = "display:none";
+}
+?>
+	<div id="matplotlib" style="<?php echo($show_matplotlib);?>">
+    <!--<h3><a href="javascript:toggle('matplotlib')">Matplotlib options</a></h3>-->
+    <table>
+        <tr>
+        <b>Matplotlib options</b>
+          <td>
+        Title <input name="title" type="text" size="15" value="<?php echo($title);?>">
+          </td>
+	      <td>
+		x-label
+		<input name="xlabel" type="text" size="15" title="Might not work" value="<?php echo($xlabel);?>">
+	      </td>
+	      <td>
+		Left y-label
+		<input name="left_ylabel" type="text" size="15" value="<?php echo($left_ylabel);?>">
+	      </td>
+	      <td>
+		Right y-label
+		<input name="right_ylabel" type="text" size="15" title="Might not work properly" value="<?php echo($right_ylabel);?>">
+	      </td>
+          <td>
+        Left format
+        <input name="left_format" type="text" title="Left data matplotlib line format string. NB: Plot will break if you specify something not allowed by matplotlib. Colors are not supported here." value="<?php echo($left_format);?>" size="6">
+          </td>
+          <td>
+	    Right format
+        <input name="right_format" type="text" title="Right data matplotlib line format string. NB: Plot will break if you specify something not allowed by matplotlib. Colors are not supported here." value="<?php echo($right_format);?>" size="6">
+          </td>
+        </tr>
+	  </table>
+	</div>
 	<hr>
 	<table class="selection">
 	  <tr>
@@ -156,7 +203,6 @@ if ($matplotlib == 'checked'){
 	      <b>Log-scale</b><input type="checkbox" name="left_logscale" value="checked" <?php echo($left_logscale);?>><br>
 	      <b>Y-Min:</b><input name="left_ymin" type="text" size="7" value="<?php echo($left_ymin);?>"><br>
 	      <b>Y-Max:</b><input name="left_ymax" type="text" size="7" value="<?php echo($left_ymax);?>"><br>
-	      <b>Format:</b><input name="left_format" type="text" title="Left data matplotlib line format string" value="<?php echo($left_format);?>" size="13"></b><br>
 	      <b>Select measurement:</b><br>
 	      <select class="select" multiple size="8" name="left_plotlist[]">
 		<?php
@@ -186,7 +232,6 @@ if ($matplotlib == 'checked'){
 	      <b>Log-scale</b><input type="checkbox" name="right_logscale" value="checked" <?php echo($right_logscale);?>><br>
 	      <b>Y-Min:</b><input name="right_ymin" type="text" size="7" value="<?php echo($right_ymin);?>"><br>
 	      <b>Y-Max:</b><input name="right_ymax" type="text" size="7" value="<?php echo($right_ymax);?>"><br>
-	      <b>Format:</b><input name="right_format" type="text" title="Right data matplotlib line format string" value="<?php echo($right_format);?>" size="13"></b><br>
 	      <b>Select measurement:</b><br>
 	      <select class="select" multiple size="8" name="right_plotlist[]">
 		<?php
@@ -235,42 +280,6 @@ if ($matplotlib == 'checked'){
 	    <b>Comment for shortlink:</b> <input type="text" name="comment"><br><input type="submit" value="Make short link">
 	  </form>
 	</div>
-	
-	<div id="matplotlib" style="display:none">
-	  <h2><a href="javascript:toggle('matplotlib')">Matplotlib options</a></h2>
-	  <table>
-	    <tr>
-	      <td>
-		<b>Title:</b>
-	      </td>
-	      <td>
-		<input name="title" type="text" size="15">
-	      </td>
-	    </tr>
-	    <tr>
-	      <td>
-		<b>x-label:</b>
-	      </td>
-	      <td>
-		<input name="xlabel" type="text" size="15">
-	      </td>
-	    </tr>
-	    <tr>
-	      <td>
-		<b>Left y-label</b>
-	      </td>
-	      <td>
-		<input name="left_ylabel" type="text" size="15">
-	      </td>
-	    </tr>
-	    <tr>
-	      <td>
-		<b>Right y-label:</b>
-	      </td>
-	      <td>
-		<input name="right_ylabel" type="text" size="15">
-	      </td>
-	    </tr>
-	  </table>
-	</div>
+
+
 <?php echo(html_footer());?>

@@ -244,7 +244,7 @@ if ($matplotlib == 'checked'){
         <b>Plot options</b><input type="checkbox" name="plot_options" onClick="javascript:toggle('plot_options')" value="checked" <?php echo($plot_options);?>><br>
           <?php
 
-              // Remember to show matplotlib fields after a submit
+              // Remember to show plot option fields after a submit
               if($plot_options == "checked"){
                 $show_plot_options = "display:block";
               } else {
@@ -253,82 +253,85 @@ if ($matplotlib == 'checked'){
 	 ?>
 	 <span id="plot_options" style="<?php echo($show_plot_options);?>">
 	 <hr>
-	 <?php
-         // Check for specific settings defined in graphsettings.xml and print if defined
-            if(in_array("flip_x",array_keys($settings)) == "1"){
-               echo($settings["flip_x"]["gui"] . "<input type=\"checkbox\" name=\"flip_x\" value=\"checked\"" . $flip_x . "><br>");
-            }
+<?php
+// Check for specific settings defined in graphsettings.xml and print if defined
+if(in_array("flip_x",array_keys($settings)) == "1"){
+    echo($settings["flip_x"]["gui"] . "<input type=\"checkbox\" name=\"flip_x\" value=\"checked\"" . $flip_x . "><br>");
+}
 
-            if(in_array("as_function_of",array_keys($settings)) == "1"){
-                $checked = "";
-                if ($as_function_of == 'default'){
-                   $checked = "checked";
-                }
-                echo($settings["as_function_of"]["gui"] . "<input type=\"checkbox\" name=\"as_function_of\" value=\"default\"" . $checked . "><br>");
+if(in_array("as_function_of",array_keys($settings)) == "1"){
+    $checked = "";
+    if ($as_function_of == 'default'){
+        $checked = "checked";
+    }
+    echo($settings["as_function_of"]["gui"] . "<input type=\"checkbox\" name=\"as_function_of\" value=\"default\"" . $checked . "><br>");
+    foreach ($settings["as_function_of"] as $key => $value){
+        if (is_array($value)){
+            $checked = "";
+            if ($as_function_of == $key){
+                $checked = "checked";
             }
-            foreach ($settings["as_function_of"] as $key => $value){
-		if (is_array($value)){
-                    $checked = "";
-                    if ($as_function_of == $key){
-                        $checked = "checked";
-                    }
-                    echo($value["gui"] . "<input type=\"checkbox\" name=\"as_function_of\" value=\"" . $key . "\"" . $checked . "><br>");
-		}
-            }
+            echo($value["gui"] . "<input type=\"checkbox\" name=\"as_function_of\" value=\"" . $key . "\"" . $checked . "><br>");
+        }
+    }
+}
 
-            if(in_array("diff_left_y",array_keys($settings)) == "1"){
-               echo($settings["diff_left_y"]["gui"] . "<input type=\"checkbox\" title=\"Assumes equidistant x-spacing!\" name=\"diff_left_y\" value=\"checked\"" . $diff_left_y . "><br>");
-            }
-            if(in_array("diff_right_y",array_keys($settings)) == "1"){
-               echo($settings["diff_right_y"]["gui"] . "<input type=\"checkbox\" name=\"diff_right_y\" title=\"Assumes equidistant x-spacing!\" value=\"checked\"" . $diff_right_y . "><br>");
-            }
-            if(in_array("linscale_x0",array_keys($settings)) == "1"){
-               echo($settings["linscale_x0"]["gui"] . "<input type=\"checkbox\" name=\"linscale_x0\" value=\"checked\"" . $linscale_x0 . "><br>");
-            }
-            if(in_array("linscale_x1",array_keys($settings)) == "1"){
-               echo($settings["linscale_x1"]["gui"] . "<input type=\"checkbox\" name=\"linscale_x1\" value=\"checked\"" . $linscale_x1 . "><br>");
-            }
-            if(in_array("linscale_x2",array_keys($settings)) == "1"){
-               echo($settings["linscale_x2"]["gui"] . "<input type=\"checkbox\" name=\"linscale_x2\" value=\"checked\"" . $linscale_x2 . "><br>");
-            }
-            if(in_array("linscale_left_y0",array_keys($settings)) == "1"){
-               echo($settings["linscale_left_y0"]["gui"] . "<input type=\"checkbox\" name=\"linscale_left_y0\" value=\"checked\"" . $linscale_left_y0 . "><br>");
-            }
-            if(in_array("linscale_left_y1",array_keys($settings)) == "1"){
-               echo($settings["linscale_left_y1"]["gui"] . "<input type=\"checkbox\" name=\"linscale_left_y1\" value=\"checked\"" . $linscale_left_y1 . "><br>");
-            }
-            if(in_array("linscale_left_y2",array_keys($settings)) == "1"){
-               echo($settings["linscale_left_y2"]["gui"] . "<input type=\"checkbox\" name=\"linscale_left_y2\" value=\"checked\"" . $linscale_left_y2 . "><br>");
-            }
-            if(in_array("linscale_right_y0",array_keys($settings)) == "1"){
-               echo($settings["linscale_right_y0"]["gui"] . "<input type=\"checkbox\" name=\"linscale_right_y0\" value=\"checked\"" . $linscale_right_y0 . "><br>");
-            }
-            if(in_array("linscale_right_y1",array_keys($settings)) == "1"){
-               echo($settings["linscale_right_y1"]["gui"] . "<input type=\"checkbox\" name=\"linscale_right_y1\" value=\"checked\"" . $linscale_right_y1 . "><br>");
-            }
-            if(in_array("linscale_right_y2",array_keys($settings)) == "1"){
-               echo($settings["linscale_right_y2"]["gui"] . "<input type=\"checkbox\" name=\"linscale_right_y2\" value=\"checked\"" . $linscale_right_y2 . "><br>");
-            }
-          ?>
-          <a href="<?php echo($export_php_line)?>">Export current data</a>
-          <hr>
-          </span>
-	      <b>Matplotlib</b><input type="checkbox" name="matplotlib" onClick="javascript:toggle('matplotlib')" value="checked" <?php echo($matplotlib);?>>
-            <?php
-              // Remember to show matplotlib fields after a submit
-              if($matplotlib == "checked"){
-                $show_matplotlib = "display:block";
-              } else {
-                $show_matplotlib = "display:none";
-              }
-            ?>
-              <span id="matplotlib" style="<?php echo($show_matplotlib);?>">
-                Title:<input name="title" type="text" size="15" value="<?php echo($title);?>"><br>
-                x-label:<input name="xlabel" type="text" size="15" value="<?php echo($xlabel);?>"><br>
-                Left y-label: <input name="left_ylabel" type="text" size="15" value="<?php echo($left_ylabel);?>"><br>
-                Right y-label: <input name="right_ylabel" type="text" size="15" value="<?php echo($right_ylabel);?>">
-              </span>
-	<hr>
+if(in_array("diff_left_y",array_keys($settings)) == "1"){
+    echo($settings["diff_left_y"]["gui"] . "<input type=\"checkbox\" title=\"Assumes equidistant x-spacing!\" name=\"diff_left_y\" value=\"checked\"" . $diff_left_y . "><br>");
+}
+if(in_array("diff_right_y",array_keys($settings)) == "1"){
+    echo($settings["diff_right_y"]["gui"] . "<input type=\"checkbox\" name=\"diff_right_y\" title=\"Assumes equidistant x-spacing!\" value=\"checked\"" . $diff_right_y . "><br>");
+}
+if(in_array("linscale_x0",array_keys($settings)) == "1"){
+    echo($settings["linscale_x0"]["gui"] . "<input type=\"checkbox\" name=\"linscale_x0\" value=\"checked\"" . $linscale_x0 . "><br>");
+}
+if(in_array("linscale_x1",array_keys($settings)) == "1"){
+    echo($settings["linscale_x1"]["gui"] . "<input type=\"checkbox\" name=\"linscale_x1\" value=\"checked\"" . $linscale_x1 . "><br>");
+}
+if(in_array("linscale_x2",array_keys($settings)) == "1"){
+    echo($settings["linscale_x2"]["gui"] . "<input type=\"checkbox\" name=\"linscale_x2\" value=\"checked\"" . $linscale_x2 . "><br>");
+}
+if(in_array("linscale_left_y0",array_keys($settings)) == "1"){
+    echo($settings["linscale_left_y0"]["gui"] . "<input type=\"checkbox\" name=\"linscale_left_y0\" value=\"checked\"" . $linscale_left_y0 . "><br>");
+}
+if(in_array("linscale_left_y1",array_keys($settings)) == "1"){
+    echo($settings["linscale_left_y1"]["gui"] . "<input type=\"checkbox\" name=\"linscale_left_y1\" value=\"checked\"" . $linscale_left_y1 . "><br>");
+}
+if(in_array("linscale_left_y2",array_keys($settings)) == "1"){
+    echo($settings["linscale_left_y2"]["gui"] . "<input type=\"checkbox\" name=\"linscale_left_y2\" value=\"checked\"" . $linscale_left_y2 . "><br>");
+}
+if(in_array("linscale_right_y0",array_keys($settings)) == "1"){
+    echo($settings["linscale_right_y0"]["gui"] . "<input type=\"checkbox\" name=\"linscale_right_y0\" value=\"checked\"" . $linscale_right_y0 . "><br>");
+}
+if(in_array("linscale_right_y1",array_keys($settings)) == "1"){
+    echo($settings["linscale_right_y1"]["gui"] . "<input type=\"checkbox\" name=\"linscale_right_y1\" value=\"checked\"" . $linscale_right_y1 . "><br>");
+}
+if(in_array("linscale_right_y2",array_keys($settings)) == "1"){
+    echo($settings["linscale_right_y2"]["gui"] . "<input type=\"checkbox\" name=\"linscale_right_y2\" value=\"checked\"" . $linscale_right_y2 . "><br>");
+}
+?>
+    <a href="<?php echo($export_php_line)?>">Export current data</a>
+    <hr>
+    </span>
+    <b>Matplotlib</b><input type="checkbox" name="matplotlib" onClick="javascript:toggle('matplotlib')" value="checked" <?php echo($matplotlib);?>>
+<?php
+// Remember to show matplotlib fields after a submit
+if($matplotlib == "checked"){
+    $show_matplotlib = "display:block";
+} else {
+    $show_matplotlib = "display:none";
+}
+?>
+
+<span id="matplotlib" style="<?php echo($show_matplotlib);?>">
+  Title:<input name="title" type="text" size="15" value="<?php echo($title);?>"><br>
+  x-label:<input name="xlabel" type="text" size="15" value="<?php echo($xlabel);?>"><br>
+  Left y-label: <input name="left_ylabel" type="text" size="15" value="<?php echo($left_ylabel);?>"><br>
+  Right y-label: <input name="right_ylabel" type="text" size="15" value="<?php echo($right_ylabel);?>"><br>
+  Left format: <input name="left_format" type="text" title="Left data matplotlib line format string" value="<?php echo($left_format);?>" size="13"><br>
+  Right format: <input name="right_format" type="text" title="Right data matplotlib line format string" value="<?php echo($right_format);?>" size="13"><br>
+</span>
+<hr>
 
 <?php
 # The plugins section
@@ -373,8 +376,6 @@ if (array_key_exists("plugins", $settings))
   <b>Log-scale</b><input type="checkbox" name="left_logscale" value="checked" <?php echo($left_logscale);?>><br>
   <b>y-min:</b><input name="left_ymin" type="text" size="7" value="<?php echo($left_ymin);?>"><br>
   <b>y-max:</b><input name="left_ymax" type="text" size="7" value="<?php echo($left_ymax);?>"><br>
-  <b>Format:</b><input name="left_format" type="text" title="Left data matplotlib line format string" value="<?php echo($left_format);?>" size="13"></b><br>
-
 </div>
 
 <div class="float_right">
@@ -382,8 +383,6 @@ if (array_key_exists("plugins", $settings))
   <b>Log-scale</b><input type="checkbox" name="right_logscale" value="checked" <?php echo($right_logscale);?>><br>
   <b>y-min:</b><input name="right_ymin" type="text" size="7" value="<?php echo($right_ymin);?>"><br>
   <b>y-max:</b><input name="right_ymax" type="text" size="7" value="<?php echo($right_ymax);?>"><br>
-  <b>Format:</b><input name="right_format" type="text" title="Right data matplotlib line format string" value="<?php echo($right_format);?>" size="13"></b><br>
-
 </div>
 <div style="clear: both;"></div>
 <div id="list_components">
