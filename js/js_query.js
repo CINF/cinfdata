@@ -28,7 +28,7 @@ function js_query(query){
     }
 
     //retrieve data from MySQL using PHP
-    xmlhttp.open("GET", "js_query.php?query=" + encodeURIComponent(query), false);
+    xmlhttp.open("GET", "src/js_query.php?query=" + encodeURIComponent(query), false);
     xmlhttp.send();
     return xmlhttp.responseText; 
 }

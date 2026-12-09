@@ -1,5 +1,5 @@
 // Method to update selection boxes dynamically when choosing measurement
-function showData(str, type){
+function showData(str, type, setup){
     // Get the select measurement form
     var formLength = document.forms[0].elements.length-1;
     // Get the list of options from that
@@ -35,6 +35,6 @@ function showData(str, type){
         }
     }
 
-    xmlhttp.open("GET", "get_components.php?type=" + newstr, true); //retrieve data from MySQL using PHP
+    xmlhttp.open("GET", "src/get_components.php?type=" + newstr + "&setup=" + setup, true); //retrieve data from MySQL using PHP
     xmlhttp.send();
 }

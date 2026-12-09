@@ -26,7 +26,8 @@ $db = std_db();
 
 // Get settings
 $type = $_GET["type"];
-$settings = plot_settings($type);
+$setup = $_GET["setup"];
+$settings = plot_settings($type, $setup);
 
 // Get the id-number and timestamp of the newest measurement
 $query = "SELECT id, " . $settings["grouping_column"] . " FROM " . $settings["measurements_table"] . " where type = " . $settings["type"] . " order by time desc limit 1";

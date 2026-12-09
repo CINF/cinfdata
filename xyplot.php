@@ -416,7 +416,7 @@ if (array_key_exists("plugins", $settings))
           <div id="list_measurements">
            <!--LIST OF MEASUREMENTS-->
 	       <b>Select measurement:</b><br>
-             <select id="measurement_select" name="chosen_group[]" multiple size="8" onChange="showData(this.value, <?php echo("'" . $type . "'"); ?>)">
+             <select id="measurement_select" name="chosen_group[]" multiple size="8" onChange="showData(this.value, <?php echo("'" . $type . "'"); ?>, <?php echo("'" . $setup . "'"); ?>)">
               <?php
                 // Creation of measurement list
                 for($i=0;$i<count($datelist);$i++){
