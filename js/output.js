@@ -22,6 +22,6 @@ function fetchOutput(id){
 	    }
         }
     }
-    xmlhttp.open("GET", "get_output.php?output_id=".concat(id), true); //retrieve data from MySQL using PHP
+    xmlhttp.open("GET", "src/get_output.php?output_id=".concat(id), true); //retrieve data from MySQL using PHP
     xmlhttp.send();
 }

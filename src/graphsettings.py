@@ -38,6 +38,7 @@ class graphSettings(dict):
         params(dict)    The parameters to be inserted in the settings
         """
 
+        self.setup = setup
         self.params = params
         # Create settings dictionary and input type and maybe id
         self['typed'] = typed
@@ -49,10 +50,10 @@ class graphSettings(dict):
         path = pathlib.Path(__file__).resolve().parents[1] / 'global_settings.xml'
         system_global.parse(path)
         system_global = system_global.getroot()
-        cinfdata_setup = pathlib.Path(list(system_global.iter('cinfdata_setup'))[0].text)
+        self.cinfdata_setup = pathlib.Path(list(system_global.iter('cinfdata_setup'))[0].text)
 
         gs = xml.etree.ElementTree.ElementTree()
-        gs.parse(cinfdata_setup / setup / 'graphsettings.xml')
+        gs.parse(self.cinfdata_setup / setup / 'graphsettings.xml')
         self.graphsettings_xml = gs
 
         # Update with global settings

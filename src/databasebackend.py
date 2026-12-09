@@ -261,7 +261,8 @@ class dataBaseBackend():
         # Import plugins from setup folder, without permanently modifying path
         import sys
         old_path = list(sys.path)  # Call list in list to create a copy
-        sys.path.insert(0, str(pathlib.Path.cwd()))
+        PATH = self.ggs.cinfdata_setup / self.ggs.setup
+        sys.path.insert(0, str(PATH))
         import plugins
         sys.path = old_path
 
